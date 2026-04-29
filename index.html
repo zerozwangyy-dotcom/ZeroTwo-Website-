@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZERO TWO | Solo Leveling System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #9d4edd;
+            --secondary: #5a189a;
+            --bg: #05020a;
+            --card-bg: rgba(20, 10, 30, 0.8);
+            --glow: 0 0 15px rgba(157, 78, 221, 0.5);
+            --text: #e0d6ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: radial-gradient(circle at center, #100520, #000);
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- UI COMPONENTS --- */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--glow);
+            backdrop-filter: blur(10px);
+            width: 90%;
+            max-width: 500px;
+            margin: 20px auto;
+            text-align: center;
+        }
+
+        .cyber-btn {
+            background: linear-gradient(135deg, #2d1b4e, #100520);
+            border: 1px solid var(--primary);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cyber-btn:hover {
+            box-shadow: 0 0 20px var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .stat-bar {
+            background: #1a1a2e;
+            height: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .progress {
+            background: var(--primary);
+            height: 100%;
+            width: 70%;
+        }
+
+        /* --- LAYOUT --- */
+        .container { width: 100%; padding: 20px; }
+        .back-btn { background: none; border: 1px solid var(--primary); color: var(--primary); padding: 5px 15px; border-radius: 10px; cursor: pointer; margin-bottom: 20px; }
+        
+        /* Sidebar */
+        .sidebar { position: fixed; top: 0; left: -300px; width: 280px; height: 100%; background: #0a0515; border-right: 2px solid var(--primary); transition: 0.3s; z-index: 1000; padding: 2rem; }
+        .sidebar.open { left: 0; }
+        .sidebar li { list-style: none; padding: 15px 0; border-bottom: 1px solid #333; cursor: pointer; color: var(--text); }
+
+        .hamburger { position: fixed; top: 20px; left: 20px; font-size: 24px; color: var(--primary); cursor: pointer; z-index: 1100; }
+    </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+    let currentUser = null;
+
+    // Helper: Render Page
+    function renderApp(htmlContent) {
+        document.getElementById('app').innerHTML = htmlContent;
+    }
+
+    // --- LOGIC ---
+    function login(email, fullName) {
+        const baseUsername = email.split('@')[0];
+        currentUser = {
+            email: email,
+            fullName: fullName || baseUsername,
+            baseUsername: baseUsername,
+            loginTime: new Date().toLocaleDateString()
+        };
+        localStorage.setItem('zeroTwoUser', JSON.stringify(currentUser));
+        renderDashboard();
+    }
+
+    // --- PAGES ---
+    function renderLogin() {
+        renderApp(`
+            <div class="card" style="margin-top: 15vh;">
+                <h1 style="color: var(--primary); margin-bottom: 20px;">SYSTEM LOGIN</h1>
+                <input type="email" id="emailIn" placeholder="Email Google" style="width:100%; padding:10px; background:#111; border:1px solid #444; color:white; border-radius:10px; margin-bottom:10px;">
+                <input type="text" id="nameIn" placeholder="Nama Panggilan" style="width:100%; padding:10px; background:#111; border:1px solid #444; color:white; border-radius:10px; margin-bottom:20px;">
+                <button class="cyber-btn" onclick="login(document.getElementById('emailIn').value, document.getElementById('nameIn').value)">START SYSTEM</button>
+            </div>
+        `);
+    }
+
+    function renderDashboard() {
+        renderApp(`
+            <div class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></div>
+            <div class="sidebar" id="sidebar">
+                <h2 style="color:var(--primary); margin-bottom:20px;">MENU</h2>
+                <ul>
+                    <li onclick="renderProfile()">Profil</li>
+                    <li onclick="logout()">Logout</li>
+                </ul>
+            </div>
+            <div class="container" style="margin-top: 60px;">
+                <div class="card">
+                    <h2>SYSTEM ONLINE</h2>
+                    <p>Halo, ${currentUser.fullName}</p>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button class="cyber-btn" onclick="renderApi()">REST API</button>
+                    <button class="cyber-btn" onclick="renderLink()">LINKS</button>
+                </div>
+            </div>
+        `);
+    }
+
+    function renderProfile() {
+        renderApp(`
+            <div class="container">
+                <button class="back-btn" onclick="renderDashboard()"><i class="fas fa-arrow-left"></i> Kembali</button>
+                <div class="card">
+                    <div style="width: 100px; height: 100px; background: var(--primary); border-radius: 50%; margin: 0 auto 20px; display:flex; align-items:center; justify-content:center; font-size:40px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h2>${currentUser.fullName}</h2>
+                    <p style="opacity:0.7; margin-bottom:20px;">@${currentUser.baseUsername}</p>
+                    
+                    <div style="text-align: left;">
+                        <label>Level: System User</label>
+                        <div class="stat-bar"><div class="progress" style="width:85%"></div></div>
+                        <p style="font-size:12px; margin-top:10px;">Email: ${currentUser.email}</p>
+                        <p style="font-size:12px;">Login Date: ${currentUser.loginTime}</p>
+                    </div>
+                </div>
+            </div>
+        `);
+    }
+
+    function renderApi() {
+        renderApp(`
+            <div class="container">
+                <button class="back-btn" onclick="renderDashboard()"><i class="fas fa-arrow-left"></i> Kembali</button>
+                <div class="card">
+                    <h2>REST API KEY</h2>
+                    <code style="background:#000; padding:10px; display:block; margin:10px 0; border-radius:5px;">ZT2_${currentUser.baseUsername.toUpperCase()}_7788</code>
+                </div>
+            </div>
+        `);
+    }
+
+    function renderLink() {
+        renderApp(`
+            <div class="container">
+                <button class="back-btn" onclick="renderDashboard()"><i class="fas fa-arrow-left"></i> Kembali</button>
+                <div class="card">
+                    <h2>SOCIALS</h2>
+                    <button class="cyber-btn" onclick="window.open('https://tiktok.com/@gm_zero_12')">TikTok</button>
+                    <button class="cyber-btn" onclick="window.open('https://youtube.com/@gm_zero_12')">YouTube</button>
+                </div>
+            </div>
+        `);
+    }
+
+    function logout() {
+        localStorage.removeItem('zeroTwoUser');
+        window.location.reload();
+    }
+
+    // Init
+    const savedUser = localStorage.getItem('zeroTwoUser');
+    if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        renderDashboard();
+    } else {
+        renderLogin();
+    }
+</script>
+</body>
+</html>
